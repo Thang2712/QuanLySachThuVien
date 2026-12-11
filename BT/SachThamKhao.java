@@ -1,45 +1,19 @@
-// Lớp con: Sách tham khảo
 public class SachThamKhao extends Sach {
-
     private double thue;
 
-    public SachThamKhao() {
-        super();
-    }
-
-    public SachThamKhao(String maSach, NgayNhap ngayNhap, double donGia, int soLuong,
-                        String nhaXuatBan, double thue) {
+    public SachThamKhao (String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan, double thue) {
         super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
-        setThue(thue);
+        this.thue = thue;
     }
 
-    public double getThue() {
-        return thue;
-    }
 
-    public void setThue(double thue) {
-        if (thue >= 0) {
-            this.thue = thue;
-        } else {
-            System.out.println("Lỗi: thuế " + thue
-                    + " không hợp lệ (không được âm), giữ nguyên giá trị cũ.");
-        }
+    @Override
+    public double tinhThanhTien() {
+        return soLuong * donGia * thue;
     }
 
     @Override
-    public double thanhTien() {
-        return getSoLuong() * getDonGia() + thue;
-    }
-
-    @Override
-    public String loaiSach() {
-        return "Sách tham khảo";
-    }
-
-    @Override
-    public void hienThiThongTin() {
-        super.hienThiThongTin();
-        System.out.printf ("Thuế         : %,.0f%n", thue);
-        System.out.printf ("Thành tiền   : %,.0f%n", thanhTien());
+    public String toString() {
+        return "STK | " + super.toString() + String.format(" | Thuế: %,.0f", thue) + String.format(" | Thành tiền: %,.0f", tinhThanhTien());
     }
 }
