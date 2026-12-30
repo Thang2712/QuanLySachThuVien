@@ -115,13 +115,14 @@ public class Main {
             double donGia = docSoKhongAm("Nhập đơn giá: ");
             int soLuong = docSoLuong();
             String nxb = docChuoi("Nhập nhà xuất bản: ");
+            int namXB = docInt("Nhập năm xuất bản: ");
 
             if (loai == 1) {
                 boolean moi = docTinhTrang();
-                danhSachSach.add(new SachGiaoKhoa(ma, ngayNhap, donGia, soLuong, nxb, moi));
+                danhSachSach.add(new SachGiaoKhoa(ma, ngayNhap, donGia, soLuong, nxb, namXB, moi));
             } else {
                 double thue = docSoKhongAm("Nhập thuế: ");
-                danhSachSach.add(new SachThamKhao(ma, ngayNhap, donGia, soLuong, nxb, thue));
+                danhSachSach.add(new SachThamKhao(ma, ngayNhap, donGia, soLuong, nxb, namXB, thue));
             }
             System.out.println("Đã thêm sách.");
         }
@@ -201,13 +202,15 @@ public class Main {
             System.out.println("Lỗi: dữ liệu mẫu đã được nạp (hoặc trùng mã sách đã có)!");
             return;
         }
-        danhSachSach.add(new SachGiaoKhoa("GK01", new NgayNhap(5, 9, 2026), 15000, 100, "Giáo dục", true));
-        danhSachSach.add(new SachGiaoKhoa("GK02", new NgayNhap(10, 9, 2026), 20000, 50, "Giáo dục", false));
-        danhSachSach.add(new SachGiaoKhoa("GK03", new NgayNhap(12, 10, 2026), 18000, 30, "Kim Đồng", true));
-        danhSachSach.add(new SachThamKhao("TK01", new NgayNhap(1, 11, 2026), 50000, 20, "Trẻ", 10000));
-        danhSachSach.add(new SachThamKhao("TK02", new NgayNhap(15, 11, 2026), 80000, 10, "Giáo dục", 5000));
+        danhSachSach.add(new SachGiaoKhoa("GK01", new NgayNhap(5, 9, 2026), 15000, 100, "Giáo dục", 2025, true));
+        danhSachSach.add(new SachGiaoKhoa("GK02", new NgayNhap(10, 9, 2026), 20000, 50, "Giáo dục", 2020, false));
+        danhSachSach.add(new SachGiaoKhoa("GK03", new NgayNhap(12, 10, 2026), 18000, 30, "Kim Đồng", 2026, true));
+        danhSachSach.add(new SachThamKhao("TK01", new NgayNhap(1, 11, 2026), 50000, 20, "Trẻ", 2024, 10000));
+        danhSachSach.add(new SachThamKhao("TK02", new NgayNhap(15, 11, 2026), 80000, 10, "Giáo dục", 2023, 5000));
         System.out.println("Đã nạp 5 sách mẫu.");
     }
+
+    //Menu chính
 
     //Menu chính
     public static void main(String[] args) {

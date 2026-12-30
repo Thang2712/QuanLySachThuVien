@@ -8,8 +8,8 @@ public class SachThamKhao extends Sach {
     }
 
     public SachThamKhao(String maSach, NgayNhap ngayNhap, double donGia, int soLuong,
-                        String nhaXuatBan, double thue) {
-        super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
+                        String nhaXuatBan, int namXuatBan, double thue) {
+        super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan, namXuatBan);
         setThue(thue);
     }
 

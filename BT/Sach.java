@@ -1,3 +1,5 @@
+import java.time.Year;
+
 // Lớp cha: Sách (trừu tượng vì mỗi loại sách tính thành tiền khác nhau)
 public abstract class Sach implements ITinhTien {
 
@@ -6,17 +8,20 @@ public abstract class Sach implements ITinhTien {
     private double donGia;
     private int soLuong;
     private String nhaXuatBan;
+    private int namXuatBan;
 
     public Sach() {
         ngayNhap = new NgayNhap();
     }
 
-    public Sach(String maSach, NgayNhap ngayNhap, double donGia, int soLuong, String nhaXuatBan) {
+    public Sach(String maSach, NgayNhap ngayNhap, double donGia, int soLuong,
+                String nhaXuatBan, int namXuatBan) {
         setMaSach(maSach);
         setNgayNhap(ngayNhap);
         setDonGia(donGia);
         setSoLuong(soLuong);
         setNhaXuatBan(nhaXuatBan);
+        setNamXuatBan(namXuatBan);
     }
 
     public String getMaSach() {
@@ -39,13 +44,12 @@ public abstract class Sach implements ITinhTien {
         return donGia;
     }
 
+    // ĐỔI: ném ngoại lệ thay vì println
     public void setDonGia(double donGia) {
-        if (donGia >= 0) {
-            this.donGia = donGia;
-        } else {
-            System.out.println("Lỗi: đơn giá " + donGia
-                    + " không hợp lệ (không được âm), giữ nguyên giá trị cũ.");
+        if (donGia < 0) {
+            throw new IllegalArgumentException("Đơn giá không được âm: " + donGia);
         }
+        this.donGia = donGia;
     }
 
     public int getSoLuong() {
@@ -53,12 +57,10 @@ public abstract class Sach implements ITinhTien {
     }
 
     public void setSoLuong(int soLuong) {
-        if (soLuong >= 0) {
-            this.soLuong = soLuong;
-        } else {
-            System.out.println("Lỗi: số lượng " + soLuong
-                    + " không hợp lệ (không được âm), giữ nguyên giá trị cũ.");
+        if (soLuong < 0) {
+            throw new IllegalArgumentException("Số lượng không được âm: " + soLuong);
         }
+        this.soLuong = soLuong;
     }
 
     public String getNhaXuatBan() {
@@ -69,11 +71,23 @@ public abstract class Sach implements ITinhTien {
         this.nhaXuatBan = nhaXuatBan;
     }
 
-    // Lớp con bắt buộc phải cài đặt
+    public int getNamXuatBan() {
+        return namXuatBan;
+    }
+
+    public void setNamXuatBan(int namXuatBan) {
+        int namHienTai = Year.now().getValue();
+        if (namXuatBan <= 0 || namXuatBan > namHienTai) {
+            throw new IllegalArgumentException("Năm xuất bản phải từ 1 đến " + namHienTai);
+        }
+        this.namXuatBan = namXuatBan;
+    }
+
+
+    @Override
     public abstract double tinhThanhTien();
 
     public abstract String loaiSach();
-
 
     public void hienThiThongTin() {
         System.out.println("Loại sách    : " + loaiSach());
@@ -82,11 +96,12 @@ public abstract class Sach implements ITinhTien {
         System.out.printf ("Đơn giá      : %,.0f%n", donGia);
         System.out.println("Số lượng     : " + soLuong);
         System.out.println("Nhà xuất bản : " + nhaXuatBan);
+        System.out.println("Năm xuất bản : " + namXuatBan);
     }
 
     @Override
     public String toString() {
-        return String.format("%-6s | %s | %,10.0f | %3d | %-10s",
-                maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
+        return String.format("%-6s | %s | %,10.0f | %3d | %-10s | %d",
+                maSach, ngayNhap, donGia, soLuong, nhaXuatBan, namXuatBan);
     }
 }

@@ -8,8 +8,8 @@ public class SachGiaoKhoa extends Sach {
     }
 
     public SachGiaoKhoa(String maSach, NgayNhap ngayNhap, double donGia, int soLuong,
-                        String nhaXuatBan, boolean moi) {
-        super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
+                        String nhaXuatBan, int namXuatBan, boolean moi) {
+        super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan, namXuatBan);
         setMoi(moi);
     }
 
