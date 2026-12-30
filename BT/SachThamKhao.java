@@ -9,7 +9,7 @@ public class SachThamKhao extends Sach {
 
     @Override
     public double tinhThanhTien() {
-        return soLuong * donGia * thue;
+        return soLuong * donGia + thue;
     }
 
     @Override
