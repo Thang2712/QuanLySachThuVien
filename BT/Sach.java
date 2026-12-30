@@ -44,7 +44,6 @@ public abstract class Sach implements ITinhTien {
         return donGia;
     }
 
-    // ĐỔI: ném ngoại lệ thay vì println
     public void setDonGia(double donGia) {
         if (donGia < 0) {
             throw new IllegalArgumentException("Đơn giá không được âm: " + donGia);
@@ -83,7 +82,7 @@ public abstract class Sach implements ITinhTien {
         this.namXuatBan = namXuatBan;
     }
 
-
+    // Lớp con bắt buộc phải cài đặt
     @Override
     public abstract double tinhThanhTien();
 
@@ -103,5 +102,10 @@ public abstract class Sach implements ITinhTien {
     public String toString() {
         return String.format("%-6s | %s | %,10.0f | %3d | %-10s | %d",
                 maSach, ngayNhap, donGia, soLuong, nhaXuatBan, namXuatBan);
+    }
+
+    // Chuyển thành một dòng để ghi file, lớp con nối thêm phần riêng của mình
+    public String thanhDongFile() {
+        return maSach + ";" + ngayNhap + ";" + donGia + ";" + soLuong + ";" + nhaXuatBan + ";" + namXuatBan;
     }
 }

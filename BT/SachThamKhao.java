@@ -18,12 +18,10 @@ public class SachThamKhao extends Sach {
     }
 
     public void setThue(double thue) {
-        if (thue >= 0) {
-            this.thue = thue;
-        } else {
-            System.out.println("Lỗi: thuế " + thue
-                    + " không hợp lệ (không được âm), giữ nguyên giá trị cũ.");
+        if (thue < 0) {
+            throw new IllegalArgumentException("Thuế không được âm: " + thue);
         }
+        this.thue = thue;
     }
 
     @Override
@@ -47,5 +45,10 @@ public class SachThamKhao extends Sach {
     public String toString() {
         return "STK | " + super.toString()
                 + String.format(" | Thuế: %,.0f | Thành tiền: %,.0f", thue, tinhThanhTien());
+    }
+
+    @Override
+    public String thanhDongFile() {
+        return "STK;" + super.thanhDongFile() + ";" + thue;
     }
 }

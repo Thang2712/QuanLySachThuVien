@@ -1,10 +1,13 @@
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
     static Scanner sc = new Scanner(System.in);
 
-    static ArrayList<Sach> danhSachSach = new ArrayList<>();
+    static final String TEN_FILE = "SACH.TXT";
+    static DSSach dsSach = new DSSach();
 
     //Hàm đọc dữ liệu an toàn
     static int docInt(String msg) {
@@ -38,7 +41,9 @@ public class Main {
             System.out.print(msg);
             s = sc.nextLine().trim();
             if (s.isEmpty()) System.out.println("Lỗi: không được để trống!");
-        } while (s.isEmpty());
+            // Dấu ; dùng để ngăn cách các trường trong SACH.TXT
+            if (s.contains(";")) System.out.println("Lỗi: không được chứa dấu ;");
+        } while (s.isEmpty() || s.contains(";"));
         return s;
     }
 
@@ -81,158 +86,180 @@ public class Main {
         return tt == 1;
     }
 
-
-    static int timViTri(String ma) {
-        for (int i = 0; i < danhSachSach.size(); i++) {
-            if (danhSachSach.get(i).getMaSach().equalsIgnoreCase(ma)) return i;
-        }
-        return -1;
-    }
-
-    // 1. Nhập danh sách các loại sách
-    static void nhapDanhSach() {
-        int n;
+    // 1. Thêm sách
+    static void themSach() {
+        int loai;
         do {
-            n = docInt("Nhập số sách cần thêm: ");
-            if (n <= 0) System.out.println("Lỗi: số sách phải lớn hơn 0");
-        } while (n <= 0);
+            loai = docInt("Chọn loại sách (1: Sách giáo khoa, 2: Sách tham khảo): ");
+            if (loai != 1 && loai != 2) System.out.println("Lỗi: chỉ được chọn 1 hoặc 2");
+        } while (loai != 1 && loai != 2);
 
-        for (int i = 1; i <= n; i++) {
-            System.out.println("\nNhập sách thứ " + i);
-            int loai;
-            do {
-                loai = docInt("Chọn loại sách (1: Sách giáo khoa, 2: Sách tham khảo): ");
-                if (loai != 1 && loai != 2) System.out.println("Lỗi: chỉ được chọn 1 hoặc 2");
-            } while (loai != 1 && loai != 2);
+        String ma = docChuoi("Nhập mã sách: ");
+        if (dsSach.daCo(ma)) {
+            System.out.println("Lỗi: mã sách đã tồn tại!");
+            return;
+        }
+        NgayNhap ngayNhap = docNgayNhap();
+        double donGia = docSoKhongAm("Nhập đơn giá: ");
+        int soLuong = docSoLuong();
+        String nxb = docChuoi("Nhập nhà xuất bản: ");
+        int namXB = docInt("Nhập năm xuất bản: ");
 
-            String ma;
-            do {
-                ma = docChuoi("Nhập mã sách: ");
-                if (timViTri(ma) != -1) System.out.println("Lỗi: mã sách đã tồn tại!");
-            } while (timViTri(ma) != -1);
-
-            NgayNhap ngayNhap = docNgayNhap();
-            double donGia = docSoKhongAm("Nhập đơn giá: ");
-            int soLuong = docSoLuong();
-            String nxb = docChuoi("Nhập nhà xuất bản: ");
-            int namXB = docInt("Nhập năm xuất bản: ");
-
+        try {
             if (loai == 1) {
                 boolean moi = docTinhTrang();
-                danhSachSach.add(new SachGiaoKhoa(ma, ngayNhap, donGia, soLuong, nxb, namXB, moi));
+                dsSach.them(new SachGiaoKhoa(ma, ngayNhap, donGia, soLuong, nxb, namXB, moi));
             } else {
                 double thue = docSoKhongAm("Nhập thuế: ");
-                danhSachSach.add(new SachThamKhao(ma, ngayNhap, donGia, soLuong, nxb, namXB, thue));
+                dsSach.them(new SachThamKhao(ma, ngayNhap, donGia, soLuong, nxb, namXB, thue));
             }
             System.out.println("Đã thêm sách.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Lỗi: " + e.getMessage() + ". Chưa thêm sách.");
         }
     }
 
-    // 2. Xuất danh sách các loại sách
-    static void xuatDanhSach() {
-        if (danhSachSach.isEmpty()) {
-            System.out.println("Thư viện chưa có sách nào!");
-            return;
-        }
-
-        System.out.println("\nDANH SÁCH SÁCH GIÁO KHOA");
-        int dem = 0;
-        for (Sach s : danhSachSach) {
-            if (s instanceof SachGiaoKhoa) {
-                System.out.println("\nSách " + (++dem));
-                s.hienThiThongTin();
-            }
-        }
-        if (dem == 0) System.out.println("(Không có)");
-
-        System.out.println("\nDANH SÁCH SÁCH THAM KHẢO");
-        dem = 0;
-        for (Sach s : danhSachSach) {
-            if (s instanceof SachThamKhao) {
-                System.out.println("\nSách " + (++dem));
-                s.hienThiThongTin();
-            }
-        }
-        if (dem == 0) System.out.println("(Không có)");
+    // 2. Hiển thị danh sách
+    static void hienThiSach() {
+        if (dsSach.isRong()) System.out.println("Thư viện chưa có sách nào!");
+        else dsSach.hienThi();
     }
 
-    // 3. Tính tổng thành tiền cho từng loại
-    static void tongThanhTienTungLoai() {
-        double tongSGK = 0, tongSTK = 0;
-        for (Sach s : danhSachSach) {
-            if (s instanceof SachGiaoKhoa) tongSGK += s.tinhThanhTien();
-            else if (s instanceof SachThamKhao) tongSTK += s.tinhThanhTien();
+    // 3. Sửa sách (mã sách giữ nguyên)
+    static void suaSach() {
+        try {
+            Sach s = dsSach.tim(docChuoi("Nhập mã sách cần sửa: "));
+            s.hienThiThongTin();
+            System.out.println("Nhập thông tin mới:");
+            // Sửa năm trước: nếu năm sai thì dừng ngay, chưa đổi gì khác
+            s.setNamXuatBan(docInt("Nhập năm xuất bản: "));
+            s.setDonGia(docSoKhongAm("Nhập đơn giá: "));
+            s.setSoLuong(docSoLuong());
+            s.setNhaXuatBan(docChuoi("Nhập nhà xuất bản: "));
+            System.out.println("Đã cập nhật sách.");
+        } catch (KhongTimThaySachException | IllegalArgumentException e) {
+            System.out.println("Lỗi: " + e.getMessage());
         }
-        System.out.printf("Tổng thành tiền sách giáo khoa: %,.0f%n", tongSGK);
-        System.out.printf("Tổng thành tiền sách tham khảo: %,.0f%n", tongSTK);
     }
 
-    // 4. Trung bình cộng đơn giá sách tham khảo
-    static void trungBinhDonGiaThamKhao() {
-        double tong = 0;
-        int dem = 0;
-        for (Sach s : danhSachSach) {
-            if (s instanceof SachThamKhao) {
-                tong += s.getDonGia();
-                dem++;
-            }
+    // 4. Xóa sách
+    static void xoaSach() {
+        try {
+            dsSach.xoa(docChuoi("Nhập mã sách cần xóa: "));
+            System.out.println("Đã xóa sách.");
+        } catch (KhongTimThaySachException e) {
+            System.out.println("Lỗi: " + e.getMessage());
         }
-        if (dem == 0) System.out.println("Chưa có sách tham khảo nào!");
-        else System.out.printf("Trung bình cộng đơn giá sách tham khảo: %,.2f%n", tong / dem);
     }
 
-    // 5. Xuất sách giáo khoa của nhà xuất bản X
-    static void xuatSGKTheoNXB() {
-        String x = docChuoi("Nhập tên nhà xuất bản X: ");
-        int dem = 0;
-        for (Sach s : danhSachSach) {
-            if (s instanceof SachGiaoKhoa && s.getNhaXuatBan().equalsIgnoreCase(x)) {
-                System.out.println("\nSách " + (++dem));
-                s.hienThiThongTin();
-            }
+    // 5. Tìm sách
+    static void timSach() {
+        try {
+            Sach s = dsSach.tim(docChuoi("Nhập mã sách cần tìm: "));
+            s.hienThiThongTin();
+        } catch (KhongTimThaySachException e) {
+            System.out.println("Lỗi: " + e.getMessage());
         }
-        if (dem == 0) System.out.println("Không có sách giáo khoa nào của nhà xuất bản: " + x);
     }
 
-    // Dữ liệu mẫu để test nhanh
+    // 6. Thống kê tổng tiền
+    static void thongKeTongTien() {
+        System.out.printf("Tổng thành tiền sách giáo khoa: %,.0f%n", dsSach.tongTienGiaoKhoa());
+        System.out.printf("Tổng thành tiền sách tham khảo: %,.0f%n", dsSach.tongTienThamKhao());
+        System.out.printf("Tổng thành tiền tất cả sách   : %,.0f%n", dsSach.tongTien());
+    }
+
+    // 7. Trung bình đơn giá sách tham khảo
+    static void trungBinhDonGia() {
+        try {
+            System.out.printf("Trung bình đơn giá sách tham khảo: %,.2f%n", dsSach.trungBinhDonGiaThamKhao());
+        } catch (IllegalStateException e) {
+            System.out.println("Lỗi: " + e.getMessage());
+        }
+    }
+
+    // 8. Xuất sách giáo khoa theo nhà xuất bản
+    static void xuatGiaoKhoaTheoNXB() {
+        String nxb = docChuoi("Nhập tên nhà xuất bản: ");
+        ArrayList<Sach> kq = dsSach.giaoKhoaTheoNXB(nxb);
+        if (kq.isEmpty()) System.out.println("Không có sách giáo khoa nào của nhà xuất bản: " + nxb);
+        for (Sach s : kq) System.out.println(s);
+    }
+
+    // 9. Dữ liệu mẫu để test nhanh
     static void napDuLieuMau() {
-        // Tránh nạp trùng mã sách khi chọn chức năng này nhiều lần
-        if (timViTri("GK01") != -1 || timViTri("GK02") != -1 || timViTri("GK03") != -1
-                || timViTri("TK01") != -1 || timViTri("TK02") != -1) {
-            System.out.println("Lỗi: dữ liệu mẫu đã được nạp (hoặc trùng mã sách đã có)!");
-            return;
+        try {
+            dsSach.them(new SachGiaoKhoa("GK01", new NgayNhap(5, 9, 2026), 15000, 100, "Giáo dục", 2025, true));
+            dsSach.them(new SachGiaoKhoa("GK02", new NgayNhap(10, 9, 2026), 20000, 50, "Giáo dục", 2020, false));
+            dsSach.them(new SachGiaoKhoa("GK03", new NgayNhap(12, 10, 2026), 18000, 30, "Kim Đồng", 2026, true));
+            dsSach.them(new SachThamKhao("TK01", new NgayNhap(1, 11, 2026), 50000, 20, "Trẻ", 2024, 10000));
+            dsSach.them(new SachThamKhao("TK02", new NgayNhap(15, 11, 2026), 80000, 10, "Giáo dục", 2023, 5000));
+            System.out.println("Đã nạp 5 sách mẫu.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Dừng nạp dữ liệu mẫu: " + e.getMessage());
         }
-        danhSachSach.add(new SachGiaoKhoa("GK01", new NgayNhap(5, 9, 2026), 15000, 100, "Giáo dục", 2025, true));
-        danhSachSach.add(new SachGiaoKhoa("GK02", new NgayNhap(10, 9, 2026), 20000, 50, "Giáo dục", 2020, false));
-        danhSachSach.add(new SachGiaoKhoa("GK03", new NgayNhap(12, 10, 2026), 18000, 30, "Kim Đồng", 2026, true));
-        danhSachSach.add(new SachThamKhao("TK01", new NgayNhap(1, 11, 2026), 50000, 20, "Trẻ", 2024, 10000));
-        danhSachSach.add(new SachThamKhao("TK02", new NgayNhap(15, 11, 2026), 80000, 10, "Giáo dục", 2023, 5000));
-        System.out.println("Đã nạp 5 sách mẫu.");
     }
 
-    //Menu chính
+    // 10. Ghi file
+    static void ghiFile() {
+        // Tránh ghi đè file cũ bằng danh sách trống
+        if (dsSach.isRong()) {
+            System.out.println("Danh sách trống, không ghi file.");
+            return;
+        }
+        try {
+            dsSach.ghiFile(TEN_FILE);
+            System.out.println("Đã ghi " + dsSach.soSach() + " sách vào " + TEN_FILE);
+        } catch (IOException e) {
+            System.out.println("Lỗi ghi file: " + e.getMessage());
+        }
+    }
 
-    //Menu chính
+    // 11. Đọc file
+    static void docFile() {
+        try {
+            ArrayList<String> loi = dsSach.docFile(TEN_FILE);
+            System.out.println("Đã đọc " + dsSach.soSach() + " sách từ " + TEN_FILE);
+            if (!loi.isEmpty()) System.out.println("Bỏ qua " + loi.size() + " dòng không hợp lệ:");
+            for (String s : loi) System.out.println("  " + s);
+        } catch (FileNotFoundException e) {
+            System.out.println("Lỗi: không mở được file " + TEN_FILE + ", hãy ghi file trước.");
+        } catch (IOException e) {
+            System.out.println("Lỗi đọc file: " + e.getMessage());
+        }
+    }
+
+    // Menu chính
     public static void main(String[] args) {
         int chon;
         do {
             System.out.println("\nCHƯƠNG TRÌNH QUẢN LÝ SÁCH TRONG THƯ VIỆN");
-            System.out.println("1. Nhập danh sách sách");
-            System.out.println("2. Xuất danh sách sách");
-            System.out.println("3. Tính tổng thành tiền cho từng loại");
-            System.out.println("4. Tính trung bình cộng đơn giá sách tham khảo");
-            System.out.println("5. Xuất sách giáo khoa của nhà xuất bản X");
-            System.out.println("6. Nạp dữ liệu mẫu");
+            System.out.println("1. Thêm sách");
+            System.out.println("2. Hiển thị danh sách");
+            System.out.println("3. Sửa sách");
+            System.out.println("4. Xóa sách");
+            System.out.println("5. Tìm sách theo mã");
+            System.out.println("6. Thống kê tổng tiền");
+            System.out.println("7. Trung bình đơn giá sách tham khảo");
+            System.out.println("8. Xuất sách giáo khoa theo nhà xuất bản");
+            System.out.println("9. Nạp dữ liệu mẫu");
+            System.out.println("10. Ghi danh sách vào " + TEN_FILE);
+            System.out.println("11. Đọc danh sách từ " + TEN_FILE + " (thay danh sách hiện tại)");
             System.out.println("0. Thoát chương trình");
             chon = docInt("Nhập lựa chọn: ");
 
             switch (chon) {
-                case 1: nhapDanhSach(); break;
-                case 2: xuatDanhSach(); break;
-                case 3: tongThanhTienTungLoai(); break;
-                case 4: trungBinhDonGiaThamKhao(); break;
-                case 5: xuatSGKTheoNXB(); break;
-                case 6: napDuLieuMau(); break;
+                case 1: themSach(); break;
+                case 2: hienThiSach(); break;
+                case 3: suaSach(); break;
+                case 4: xoaSach(); break;
+                case 5: timSach(); break;
+                case 6: thongKeTongTien(); break;
+                case 7: trungBinhDonGia(); break;
+                case 8: xuatGiaoKhoaTheoNXB(); break;
+                case 9: napDuLieuMau(); break;
+                case 10: ghiFile(); break;
+                case 11: docFile(); break;
                 case 0: System.out.println("Tạm biệt!"); break;
                 default: System.out.println("Lựa chọn không hợp lệ!");
             }

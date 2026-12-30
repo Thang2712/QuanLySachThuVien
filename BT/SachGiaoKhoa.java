@@ -44,4 +44,9 @@ public class SachGiaoKhoa extends Sach {
         return "SGK | " + super.toString() + " | " + (moi ? "Mới" : "Cũ")
                 + String.format(" | Thành tiền: %,.0f", tinhThanhTien());
     }
+
+    @Override
+    public String thanhDongFile() {
+        return "SGK;" + super.thanhDongFile() + ";" + moi;
+    }
 }

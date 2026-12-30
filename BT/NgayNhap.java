@@ -35,14 +35,12 @@ public class NgayNhap {
     }
 
     public void setNgayThangNam(int ngay, int thang, int nam) {
-        if (hopLe(ngay, thang, nam)) {
-            this.ngay = ngay;
-            this.thang = thang;
-            this.nam = nam;
-        } else {
-            System.out.println("Lỗi: ngày " + ngay + "/" + thang + "/" + nam
-                    + " không hợp lệ, giữ nguyên giá trị cũ.");
+        if (!hopLe(ngay, thang, nam)) {
+            throw new IllegalArgumentException("Ngày nhập không hợp lệ: " + ngay + "/" + thang + "/" + nam);
         }
+        this.ngay = ngay;
+        this.thang = thang;
+        this.nam = nam;
     }
 
     public int getNgay() {
