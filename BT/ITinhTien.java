@@ -1,4 +1,4 @@
-public interface IThanhTien {
+public interface ITinhTien {
     double tinhThanhTien();
 }
 
